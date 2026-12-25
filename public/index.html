@@ -2,150 +2,119 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ज़मीन क्षेत्रफल कैलकुलेटर (गज एवं हेक्टेयर)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ज़मीन क्षेत्रफल कैलकुलेटर</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
+      --bg: #090f1d;
+      --card: #111827;
+      --card-2: #1e293b;
       --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: "Nirmala UI", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      font-family: "Nirmala UI", "Noto Sans Devanagari", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
+      line-height: 1.55;
+      padding: 14px;
     }
 
-    .container {
-      max-width: 960px;
+    .app {
+      max-width: 680px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    header {
+    .header {
       background: linear-gradient(135deg, #0f172a, #1e293b);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      padding: 18px;
     }
 
-    header h1 {
-      font-size: 1.4rem;
+    .header h1 {
+      font-size: 1.45rem;
       font-weight: 700;
-      color: #fff;
+      color: #ffffff;
     }
 
-    header p {
-      font-size: 0.9rem;
+    .header p {
+      font-size: 0.95rem;
       color: var(--muted);
+      margin-top: 4px;
     }
 
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .card-title {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      margin-bottom: 12px;
       color: var(--accent);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .tabs {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-    }
-
-    .tab-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-      color: #e0f2fe;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
-      align-items: flex-end;
-      margin-bottom: 14px;
     }
 
-    .field-group {
+    @media (max-width: 520px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
     label {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      font-weight: 500;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
     }
 
     select,
-    input[type="number"],
-    input[type="text"] {
+    input[type="number"] {
       width: 100%;
-      background: #0f172a;
+      min-height: 48px;
+      background: #0b1220;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
       padding: 10px 12px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 1.02rem;
       outline: none;
     }
 
@@ -154,317 +123,283 @@
       border-color: var(--accent);
     }
 
-    .inputs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .dim-box {
-      background: var(--surface-2);
+    .dim-card {
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px;
+      border-radius: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .ft-in-grid {
+    .ft-in-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .sub-label {
-      font-size: 0.78rem;
+    .mini-label {
+      font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 3px;
       display: block;
     }
 
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 16px;
+    .result-hero {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(56, 189, 248, 0.14));
+      border: 1.5px solid rgba(34, 197, 94, 0.55);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
     }
 
-    @media (max-width: 780px) {
-      .main-grid {
+    .result-hero .lbl {
+      font-size: 0.95rem;
+      color: #dcfce7;
+    }
+
+    .result-hero .val {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #86efac;
+      margin-top: 4px;
+    }
+
+    .result-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .result-list {
         grid-template-columns: 1fr;
       }
     }
 
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
     .result-box {
-      background: var(--surface-2);
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 12px;
     }
 
-    .result-box.primary {
-      grid-column: span 2;
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(56, 189, 248, 0.12));
-      border-color: rgba(34, 197, 94, 0.5);
-    }
-
-    .result-label {
-      font-size: 0.84rem;
+    .result-box .lbl {
+      font-size: 0.86rem;
       color: var(--muted);
     }
 
-    .result-value {
-      font-size: 1.35rem;
+    .result-box .val {
+      font-size: 1.2rem;
       font-weight: 700;
-      color: #fff;
+      color: #ffffff;
       margin-top: 2px;
       word-break: break-word;
     }
 
-    .result-box.primary .result-value {
-      font-size: 1.85rem;
-      color: #86efac;
-    }
-
     .error-box {
       display: none;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
       color: #fecaca;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 0.9rem;
-      margin-top: 10px;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
     }
 
-    .svg-wrap {
-      background: #0f172a;
+    .svg-box {
+      background: #0b1220;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 8px;
-      position: relative;
     }
 
     svg {
       width: 100%;
-      height: 310px;
+      height: 290px;
       display: block;
     }
 
     .legend {
-      margin-top: 10px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 6px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-    }
-
-    .legend-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 12px;
     }
 
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 10px 14px;
+    @media (max-width: 480px) {
+      .legend {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .legend-chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .btn-reset {
+      width: 100%;
+      min-height: 48px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-primary {
-      background: var(--accent-2);
-      color: #052e16;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fecaca;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
-
-    .converter-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 560px) {
-      .converter-grid {
-        grid-template-columns: 1fr;
-      }
-      .result-box.primary {
-        grid-column: span 1;
-      }
-      .results-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .saved-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .saved-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .saved-meta {
+    .helper {
       font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 6px;
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>ज़मीन क्षेत्रफल कैलकुलेटर</h1>
-        <p>वर्ग गज (Sq. Yard), वर्ग फ़ीट, वर्ग मीटर एवं हेक्टेयर — लाइव नक्शे के साथ</p>
-      </div>
-      <div class="field-group" style="min-width: 170px;">
-        <label for="unitSelect">माप की इकाई (Unit)</label>
-        <select id="unitSelect">
-          <option value="ft" selected>फ़ीट + इंच (ft / in)</option>
-          <option value="yd">गज (Yard)</option>
-          <option value="m">मीटर (m)</option>
-          <option value="cm">सेंटीमीटर (cm)</option>
-        </select>
-      </div>
-    </header>
+  <div class="app">
+    <div class="header">
+      <h1>ज़मीन क्षेत्रफल कैलकुलेटर</h1>
+      <p>आसान ड्रॉपडाउन से क्षेत्रफल निकालें और गज, बीघा व हेक्टेयर बदलें</p>
+    </div>
 
     <div class="card">
-      <div class="card-title">प्लॉट का आकार चुनें</div>
-      <div class="tabs" id="shapeTabs">
-        <button class="tab-btn active" data-shape="rect">आयत / वर्ग (4 भुजाएँ)</button>
-        <button class="tab-btn" data-shape="tri_bh">त्रिभुज (आधार × ऊँचाई)</button>
-        <button class="tab-btn" data-shape="tri_3">त्रिभुज (3 भुजाएँ)</button>
-        <button class="tab-btn" data-shape="quad">चतुर्भुज (4 भुजाएँ + विकर्ण)</button>
-        <button class="tab-btn" data-shape="pent">पंचभुज (5 भुजाएँ + 2 विकर्ण)</button>
+      <div class="card-title">क्या करना है? (मुख्य विकल्प)</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="modeSelect">काम चुनें</label>
+          <select id="modeSelect">
+            <option value="area" selected>1. ज़मीन का क्षेत्रफल निकालें</option>
+            <option value="convert">2. इकाई बदलें (बीघा / हेक्टेयर / गज)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bighaStandard">बीघा का मानक चुनें</label>
+          <select id="bighaStandard">
+            <option value="3025" selected>पक्का बीघा (3,025 वर्ग गज)</option>
+            <option value="1008.333333">कच्चा बीघा (~1,008.33 वर्ग गज)</option>
+            <option value="756.25">उत्तराखंड बीघा (756.25 वर्ग गज)</option>
+            <option value="custom">अपना बीघा डालें (कस्टम)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="customBighaWrap" class="field hidden">
+        <label for="customBighaGaz">1 बीघा में कितने वर्ग गज?</label>
+        <input type="number" id="customBighaGaz" step="any" min="1" value="3025" />
       </div>
     </div>
 
-    <div class="main-grid">
+    <!-- SECTION 1: AREA CALCULATOR -->
+    <div id="areaSection" class="app" style="gap: 14px;">
       <div class="card">
-        <div class="card-title">
-          <span>भुजाओं का माप भरें</span>
-          <button class="btn btn-secondary" id="resetBtn" style="padding: 6px 12px; font-size: 0.82rem;">रीसेट करें</button>
+        <div class="card-title">प्लॉट का आकार व माप</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="shapeSelect">आकार चुनें</label>
+            <select id="shapeSelect">
+              <option value="rect" selected>आयत / वर्ग (4 भुजाएँ)</option>
+              <option value="tri_bh">त्रिभुज (आधार × ऊँचाई)</option>
+              <option value="tri_3">त्रिभुज (3 भुजाएँ)</option>
+              <option value="quad">चतुर्भुज (4 भुजाएँ + विकर्ण)</option>
+              <option value="pent">पंचभुज (5 भुजाएँ + 2 विकर्ण)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="unitSelect">माप की इकाई</label>
+            <select id="unitSelect">
+              <option value="ft" selected>फ़ीट + इंच (ft / in)</option>
+              <option value="yd">गज (Yard)</option>
+              <option value="m">मीटर (m)</option>
+              <option value="cm">सेंटीमीटर (cm)</option>
+            </select>
+          </div>
         </div>
 
-        <div id="inputsContainer" class="inputs-grid"></div>
+        <div id="inputsContainer" class="app" style="gap: 10px; margin-top: 4px;"></div>
         <div id="errorBox" class="error-box"></div>
 
-        <div class="field-group" style="margin-top: 14px;">
-          <label for="plotName">प्लॉट का नाम (सेव करने के लिए)</label>
-          <input type="text" id="plotName" placeholder="जैसे: उत्तर वाला प्लॉट / खेत #1" />
-        </div>
-
-        <div class="btn-row">
-          <button class="btn btn-primary" id="savePlotBtn">प्लॉट सेव करें</button>
-        </div>
+        <button type="button" class="btn-reset" id="resetBtn">माप साफ़ करें (रीसेट)</button>
       </div>
 
       <div class="card">
-        <div class="card-title">लाइव प्लॉट नक्शा (Live Diagram)</div>
-        <div class="svg-wrap">
-          <svg id="plotSvg" viewBox="0 0 420 310" aria-label="लाइव ज़मीन नक्शा"></svg>
+        <div class="card-title">लाइव प्लॉट नक्शा (माप के अनुसार)</div>
+        <div class="svg-box">
+          <svg id="plotSvg" viewBox="0 0 420 290" aria-label="लाइव नक्शा"></svg>
         </div>
         <div id="diagramLegend" class="legend"></div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-title">क्षेत्रफल परिणाम (Area Result)</div>
-      <div class="results-grid">
-        <div class="result-box primary">
-          <div class="result-label">कुल क्षेत्रफल (वर्ग गज / Sq. Yard)</div>
-          <div class="result-value" id="resGaz">0.00 गज</div>
+      <div class="card">
+        <div class="card-title">क्षेत्रफल का नतीजा</div>
+        <div class="result-hero">
+          <div class="lbl">कुल क्षेत्रफल (वर्ग गज)</div>
+          <div class="val" id="resGaz">0.00 गज</div>
         </div>
-        <div class="result-box">
-          <div class="result-label">हेक्टेयर (Hectare)</div>
-          <div class="result-value" id="resHectare">0.000000 हेक्टेयर</div>
-        </div>
-        <div class="result-box">
-          <div class="result-label">वर्ग फ़ीट (Sq. Feet)</div>
-          <div class="result-value" id="resSqFt">0.00 वर्ग फ़ीट</div>
-        </div>
-        <div class="result-box">
-          <div class="result-label">वर्ग मीटर (Sq. Meter)</div>
-          <div class="result-value" id="resSqM">0.00 वर्ग मीटर</div>
-        </div>
-      </div>
-      <div class="note">रूपांतरण मानक: 1 वर्ग गज = 9 वर्ग फ़ीट | 1 हेक्टेयर = 10,000 वर्ग मीटर ≈ 11,959.90 वर्ग गज</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">गज ↔ हेक्टेयर त्वरित कन्वर्टर</div>
-      <div class="converter-grid">
-        <div class="field-group">
-          <label for="convGaz">वर्ग गज (Sq. Yard)</label>
-          <input type="number" id="convGaz" step="any" min="0" placeholder="उदाहरण: 100" />
-        </div>
-        <div class="field-group">
-          <label for="convHectare">हेक्टेयर (Hectare)</label>
-          <input type="number" id="convHectare" step="any" min="0" placeholder="उदाहरण: 0.008361" />
+        <div class="result-list">
+          <div class="result-box">
+            <div class="lbl">बीघा (Bigha)</div>
+            <div class="val" id="resBigha">0.0000 बीघा</div>
+          </div>
+          <div class="result-box">
+            <div class="lbl">हेक्टेयर (Hectare)</div>
+            <div class="val" id="resHectare">0.000000 हेक्टेयर</div>
+          </div>
+          <div class="result-box">
+            <div class="lbl">वर्ग फ़ीट (Sq. Ft)</div>
+            <div class="val" id="resSqFt">0.00 वर्ग फ़ीट</div>
+          </div>
+          <div class="result-box">
+            <div class="lbl">वर्ग मीटर (Sq. m)</div>
+            <div class="val" id="resSqM">0.00 वर्ग मीटर</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>सेव किए गए प्लॉट</span>
-        <button class="btn btn-secondary" id="clearSavedBtn" style="padding: 6px 12px; font-size: 0.82rem;">सभी हटाएँ</button>
+    <!-- SECTION 2: UNIT CONVERTER -->
+    <div id="convertSection" class="card hidden">
+      <div class="card-title">इकाई बदलें (ड्रॉपडाउन से चुनें)</div>
+
+      <div class="field">
+        <label for="convAction">रूपांतरण चुनें</label>
+        <select id="convAction">
+          <option value="bigha_to_hectare" selected>बीघा से हेक्टेयर</option>
+          <option value="hectare_to_bigha">हेक्टेयर से बीघा</option>
+          <option value="hectare_to_gaz">हेक्टेयर से गज</option>
+          <option value="gaz_to_bigha">गज से बीघा</option>
+          <option value="gaz_to_hectare">गज से हेक्टेयर</option>
+          <option value="bigha_to_gaz">बीघा से गज</option>
+        </select>
       </div>
-      <div id="savedList" class="saved-list"></div>
+
+      <div class="field">
+        <label id="convInputLabel" for="convInput">बीघा में मान डालें</label>
+        <input type="number" id="convInput" step="any" min="0" placeholder="उदाहरण: 1" />
+      </div>
+
+      <div class="result-hero">
+        <div class="lbl" id="convOutputLabel">हेक्टेयर में मान</div>
+        <div class="val" id="convOutput">0.000000 हेक्टेयर</div>
+      </div>
+
+      <div class="helper" id="convRuleNote"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "land_calc_hindi_plots_v2";
-    const SQM_TO_SQYD = 1 / 0.83612736; // 1 yd = 0.9144 m
+    const SQM_TO_SQYD = 1 / 0.83612736;
     const SQM_TO_HECTARE = 1 / 10000;
     const SQYD_TO_HECTARE = 0.83612736 / 10000;
 
@@ -503,11 +438,33 @@
       ]
     };
 
+    const modeSelect = document.getElementById("modeSelect");
+    const areaSection = document.getElementById("areaSection");
+    const convertSection = document.getElementById("convertSection");
+    const bighaStandard = document.getElementById("bighaStandard");
+    const customBighaWrap = document.getElementById("customBighaWrap");
+    const customBighaGaz = document.getElementById("customBighaGaz");
+    const shapeSelect = document.getElementById("shapeSelect");
+    const unitSelect = document.getElementById("unitSelect");
     const inputsContainer = document.getElementById("inputsContainer");
     const errorBox = document.getElementById("errorBox");
     const plotSvg = document.getElementById("plotSvg");
     const diagramLegend = document.getElementById("diagramLegend");
-    const unitSelect = document.getElementById("unitSelect");
+
+    const convAction = document.getElementById("convAction");
+    const convInput = document.getElementById("convInput");
+    const convInputLabel = document.getElementById("convInputLabel");
+    const convOutputLabel = document.getElementById("convOutputLabel");
+    const convOutput = document.getElementById("convOutput");
+    const convRuleNote = document.getElementById("convRuleNote");
+
+    function getGazPerBigha() {
+      if (bighaStandard.value === "custom") {
+        const val = parseFloat(customBighaGaz.value);
+        return Number.isFinite(val) && val > 0 ? val : 3025;
+      }
+      return parseFloat(bighaStandard.value);
+    }
 
     function unitToMetersFactor(unit) {
       if (unit === "ft") return 0.3048;
@@ -530,33 +487,33 @@
       inputsContainer.innerHTML = "";
 
       fields.forEach(f => {
-        const box = document.createElement("div");
-        box.className = "dim-box";
+        const card = document.createElement("div");
+        card.className = "dim-card";
 
         if (currentUnit === "ft") {
-          box.innerHTML = `
+          card.innerHTML = `
             <label>${f.label}</label>
-            <div class="ft-in-grid">
+            <div class="ft-in-row">
               <div>
-                <span class="sub-label">फ़ीट (ft)</span>
-                <input type="number" step="any" min="0" data-id="${f.id}" data-part="ft" value="${f.defFt}" />
+                <span class="mini-label">फ़ीट (ft)</span>
+                <input type="number" step="any" min="0" inputmode="decimal" data-id="${f.id}" data-part="ft" value="${f.defFt}" />
               </div>
               <div>
-                <span class="sub-label">इंच (in)</span>
-                <input type="number" step="any" min="0" max="11.99" data-id="${f.id}" data-part="in" value="${f.defIn}" />
+                <span class="mini-label">इंच (in)</span>
+                <input type="number" step="any" min="0" max="11.99" inputmode="decimal" data-id="${f.id}" data-part="in" value="${f.defIn}" />
               </div>
             </div>
           `;
         } else {
           const factor = 0.3048 / unitToMetersFactor(currentUnit);
           const defVal = (f.defFt * factor).toFixed(2).replace(/\.00$/, "");
-          box.innerHTML = `
+          card.innerHTML = `
             <label>${f.label}</label>
-            <input type="number" step="any" min="0" data-id="${f.id}" data-part="val" value="${defVal}" />
+            <input type="number" step="any" min="0" inputmode="decimal" data-id="${f.id}" data-part="val" value="${defVal}" />
           `;
         }
 
-        inputsContainer.appendChild(box);
+        inputsContainer.appendChild(card);
       });
 
       inputsContainer.querySelectorAll("input").forEach(inp => {
@@ -579,8 +536,7 @@
           const ft = parseFloat(ftInput?.value || "0");
           const inch = parseFloat(inInput?.value || "0");
           if (Number.isNaN(ft) || Number.isNaN(inch) || ft < 0 || inch < 0) return null;
-          const totalFt = ft + inch / 12;
-          valsMeters[f.id] = totalFt * 0.3048;
+          valsMeters[f.id] = (ft + inch / 12) * 0.3048;
           displayVals[f.id] = inch > 0 ? `${ft}ft ${inch}in` : `${ft}ft`;
         } else {
           const vInput = inputsContainer.querySelector(`input[data-id="${f.id}"][data-part="val"]`);
@@ -606,23 +562,24 @@
       const d = Math.hypot(dx, dy);
       if (d <= 0 || d > r1 + r2 || d < Math.abs(r1 - r2)) return null;
       const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
-      const hSq = Math.max(0, r1 * r1 - a * a);
-      const h = Math.sqrt(hSq);
+      const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
       const xm = p1.x + (a * dx) / d;
       const ym = p1.y + (a * dy) / d;
-      const rx = -dy * (h / d) * flip;
-      const ry = dx * (h / d) * flip;
-      return { x: xm + rx, y: ym + ry };
+      return {
+        x: xm + (-dy * (h / d) * flip),
+        y: ym + (dx * (h / d) * flip)
+      };
     }
 
     function showError(msg) {
       errorBox.style.display = "block";
       errorBox.textContent = msg;
       document.getElementById("resGaz").textContent = "—";
+      document.getElementById("resBigha").textContent = "—";
       document.getElementById("resHectare").textContent = "—";
       document.getElementById("resSqFt").textContent = "—";
       document.getElementById("resSqM").textContent = "—";
-      plotSvg.innerHTML = `<text x="210" y="155" text-anchor="middle" fill="#f87171" font-size="14">${msg}</text>`;
+      plotSvg.innerHTML = `<text x="210" y="145" text-anchor="middle" fill="#f87171" font-size="14">${msg}</text>`;
       diagramLegend.innerHTML = "";
     }
 
@@ -633,8 +590,8 @@
 
     function renderSvg(points, edgeLabels, diagonals = []) {
       const W = 420;
-      const H = 310;
-      const pad = 44;
+      const H = 290;
+      const pad = 42;
 
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       points.forEach(p => {
@@ -647,7 +604,6 @@
       const spanX = Math.max(maxX - minX, 0.001);
       const spanY = Math.max(maxY - minY, 0.001);
       const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
-
       const offsetX = (W - spanX * scale) / 2 - minX * scale;
       const offsetY = (H - spanY * scale) / 2 - minY * scale;
 
@@ -659,20 +615,15 @@
       const sp = points.map(toSvg);
       const polyStr = sp.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 
-      let svgHtml = `
-        <defs>
-          <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5">
-            <circle cx="3" cy="3" r="2.5" fill="#38bdf8" />
-          </marker>
-        </defs>
-        <g transform="translate(366, 34)">
-          <circle cx="0" cy="0" r="20" fill="#1e293b" stroke="#475569" stroke-width="1.2" />
-          <text x="0" y="-8" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">उत्तर</text>
+      let html = `
+        <g transform="translate(368, 32)">
+          <circle cx="0" cy="0" r="19" fill="#1e293b" stroke="#475569" stroke-width="1.2" />
+          <text x="0" y="-7" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">उत्तर</text>
           <text x="0" y="14" text-anchor="middle" fill="#94a3b8" font-size="8">द.</text>
           <text x="12" y="3" text-anchor="middle" fill="#94a3b8" font-size="8">पू.</text>
           <text x="-12" y="3" text-anchor="middle" fill="#94a3b8" font-size="8">प.</text>
         </g>
-        <polygon points="${polyStr}" fill="rgba(56, 189, 248, 0.16)" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" />
+        <polygon points="${polyStr}" fill="rgba(56, 189, 248, 0.18)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" />
       `;
 
       diagonals.forEach(d => {
@@ -680,11 +631,11 @@
         const b = sp[d.j];
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
-        svgHtml += `
+        html += `
           <line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
             stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,5" />
-          <rect x="${mx - 28}" y="${my - 9}" width="56" height="18" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="0.9" />
-          <text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="600">${d.text}</text>
+          <rect x="${mx - 30}" y="${my - 10}" width="60" height="20" rx="5" fill="#0b1220" stroke="#f59e0b" stroke-width="1" />
+          <text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">${d.text}</text>
         `;
       });
 
@@ -696,31 +647,28 @@
         const b = sp[e.j];
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
-        let nx = mx - cx;
-        let ny = my - cy;
-        const nLen = Math.hypot(nx, ny) || 1;
-        const lx = mx + (nx / nLen) * 18;
-        const ly = my + (ny / nLen) * 18;
-
-        svgHtml += `
-          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600"
-            paint-order="stroke" stroke="#0f172a" stroke-width="4">${e.text}</text>
+        const nx = mx - cx;
+        const ny = my - cy;
+        const len = Math.hypot(nx, ny) || 1;
+        const lx = mx + (nx / len) * 18;
+        const ly = my + (ny / len) * 18;
+        html += `
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700"
+            paint-order="stroke" stroke="#0b1220" stroke-width="4">${e.text}</text>
         `;
       });
 
       sp.forEach(p => {
-        svgHtml += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#22c55e" stroke="#0f172a" stroke-width="1.2" />`;
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#22c55e" stroke="#0b1220" stroke-width="1.2" />`;
       });
 
-      plotSvg.innerHTML = svgHtml;
+      plotSvg.innerHTML = html;
     }
-
-    let lastResult = null;
 
     function calculateAndRender() {
       const data = readValues();
       if (!data) {
-        showError("कृपया सही धनात्मक मान दर्ज करें।");
+        showError("कृपया सही धनात्मक माप भरें।");
         return;
       }
 
@@ -729,11 +677,11 @@
       let points = [];
       let edges = [];
       let diagonals = [];
-      let legendItems = [];
+      let legend = [];
 
       if (currentShape === "rect") {
         if (v.north <= 0 || v.east <= 0) {
-          showError("उत्तर और पूर्व भुजा का मान 0 से अधिक होना चाहिए।");
+          showError("उत्तर और पूर्व का मान 0 से अधिक होना चाहिए।");
           return;
         }
         sqMeters = v.north * v.east;
@@ -749,35 +697,21 @@
           { i: 2, j: 3, text: `उत्तर: ${d.north}` },
           { i: 3, j: 0, text: `पश्चिम: ${d.east}` }
         ];
-        legendItems = [
-          `उत्तर/दक्षिण: ${d.north}`,
-          `पूर्व/पश्चिम: ${d.east}`
-        ];
+        legend = [`उत्तर/दक्षिण: ${d.north}`, `पूर्व/पश्चिम: ${d.east}`];
       } else if (currentShape === "tri_bh") {
         if (v.south <= 0 || v.height <= 0) {
           showError("आधार और ऊँचाई 0 से अधिक होनी चाहिए।");
           return;
         }
         sqMeters = 0.5 * v.south * v.height;
-        points = [
-          { x: 0, y: 0 },
-          { x: v.south, y: 0 },
-          { x: v.south * 0.45, y: v.height }
-        ];
-        edges = [
-          { i: 0, j: 1, text: `दक्षिण: ${d.south}` }
-        ];
-        diagonals = [
-          { i: 2, j: 0, text: `ऊँचाई: ${d.height}` }
-        ];
-        legendItems = [
-          `दक्षिण (आधार): ${d.south}`,
-          `ऊँचाई: ${d.height}`
-        ];
+        points = [{ x: 0, y: 0 }, { x: v.south, y: 0 }, { x: v.south * 0.45, y: v.height }];
+        edges = [{ i: 0, j: 1, text: `दक्षिण: ${d.south}` }];
+        diagonals = [{ i: 2, j: 0, text: `ऊँचाई: ${d.height}` }];
+        legend = [`दक्षिण: ${d.south}`, `ऊँचाई: ${d.height}`];
       } else if (currentShape === "tri_3") {
         const a = heronArea(v.south, v.east, v.west);
         if (a < 0) {
-          showError("ये 3 भुजाएँ एक सही त्रिभुज नहीं बनातीं। किसी भी दो भुजाओं का योग तीसरी से बड़ा होना चाहिए।");
+          showError("ये 3 भुजाएँ मान्य त्रिभुज नहीं बनातीं।");
           return;
         }
         sqMeters = a;
@@ -790,27 +724,21 @@
           { i: 1, j: 2, text: `पूर्व: ${d.east}` },
           { i: 2, j: 0, text: `पश्चिम: ${d.west}` }
         ];
-        legendItems = [
-          `दक्षिण: ${d.south}`,
-          `पूर्व: ${d.east}`,
-          `पश्चिम: ${d.west}`
-        ];
+        legend = [`दक्षिण: ${d.south}`, `पूर्व: ${d.east}`, `पश्चिम: ${d.west}`];
       } else if (currentShape === "quad") {
-        // Order: NW(0) --north--> NE(1) --east--> SE(2) --south--> SW(3) --west--> NW(0)
-        // Diagonal d1: NW(0) to SE(2)
         const a1 = heronArea(v.north, v.east, v.d1);
         const a2 = heronArea(v.south, v.west, v.d1);
         if (a1 < 0 || a2 < 0) {
-          showError("चतुर्भुज नहीं बन रहा: विकर्ण d1 के साथ (उत्तर, पूर्व) और (दक्षिण, पश्चिम) की भुजाएँ मान्य त्रिभुज नहीं बनातीं।");
+          showError("चतुर्भुज के मान सही नहीं हैं। विकर्ण d1 जाँचें।");
           return;
         }
         sqMeters = a1 + a2;
-        const p0 = { x: 0, y: 0 }; // NW
-        const p2 = { x: v.d1, y: 0 }; // SE
-        const p1 = placeThirdPoint(p0, p2, v.north, v.east, 1); // NE
-        const p3 = placeThirdPoint(p0, p2, v.west, v.south, -1); // SW
+        const p0 = { x: 0, y: 0 };
+        const p2 = { x: v.d1, y: 0 };
+        const p1 = placeThirdPoint(p0, p2, v.north, v.east, 1);
+        const p3 = placeThirdPoint(p0, p2, v.west, v.south, -1);
         if (!p1 || !p3) {
-          showError("चतुर्भुज के मान ज्यामितीय रूप से सही नहीं हैं।");
+          showError("चतुर्भुज का नक्शा नहीं बन पा रहा।");
           return;
         }
         points = [p0, p1, p2, p3];
@@ -820,34 +748,24 @@
           { i: 2, j: 3, text: `दक्षिण: ${d.south}` },
           { i: 3, j: 0, text: `पश्चिम: ${d.west}` }
         ];
-        diagonals = [
-          { i: 0, j: 2, text: `d1: ${d.d1}` }
-        ];
-        legendItems = [
-          `उत्तर: ${d.north}`,
-          `पूर्व: ${d.east}`,
-          `दक्षिण: ${d.south}`,
-          `पश्चिम: ${d.west}`,
-          `विकर्ण d1: ${d.d1}`
-        ];
+        diagonals = [{ i: 0, j: 2, text: `d1: ${d.d1}` }];
+        legend = [`उत्तर: ${d.north}`, `पूर्व: ${d.east}`, `दक्षिण: ${d.south}`, `पश्चिम: ${d.west}`, `d1: ${d.d1}`];
       } else if (currentShape === "pent") {
-        // Order: NW(0) --north--> N_corner(1) --ne--> E_corner(2) --east--> SE(3) --south--> SW(4) --west--> NW(0)
-        // Diagonals from NW(0): d1 to E_corner(2), d2 to SE(3)
         const a1 = heronArea(v.north, v.ne, v.d1);
         const a2 = heronArea(v.d1, v.east, v.d2);
         const a3 = heronArea(v.d2, v.south, v.west);
         if (a1 < 0 || a2 < 0 || a3 < 0) {
-          showError("पंचभुज नहीं बन रहा: विकर्ण d1 और d2 के साथ भुजाओं की लंबाई जाँचें।");
+          showError("पंचभुज के मान सही नहीं हैं। विकर्ण d1 और d2 जाँचें।");
           return;
         }
         sqMeters = a1 + a2 + a3;
-        const p0 = { x: 0, y: 0 }; // NW
-        const p2 = { x: v.d1, y: 0 }; // E_corner
+        const p0 = { x: 0, y: 0 };
+        const p2 = { x: v.d1, y: 0 };
         const p1 = placeThirdPoint(p0, p2, v.north, v.ne, 1);
         const p3 = placeThirdPoint(p0, p2, v.d2, v.east, -1);
         const p4 = p3 ? placeThirdPoint(p0, p3, v.west, v.south, -1) : null;
         if (!p1 || !p3 || !p4) {
-          showError("पंचभुज के मान ज्यामितीय रूप से सही नहीं हैं।");
+          showError("पंचभुज का नक्शा नहीं बन पा रहा।");
           return;
         }
         points = [p0, p1, p2, p3, p4];
@@ -862,7 +780,7 @@
           { i: 0, j: 2, text: `d1: ${d.d1}` },
           { i: 0, j: 3, text: `d2: ${d.d2}` }
         ];
-        legendItems = [
+        legend = [
           `उत्तर: ${d.north}`,
           `उत्तर-पूर्व: ${d.ne}`,
           `पूर्व: ${d.east}`,
@@ -878,68 +796,105 @@
       const sqYd = sqMeters * SQM_TO_SQYD;
       const sqFt = sqYd * 9;
       const hectare = sqMeters * SQM_TO_HECTARE;
+      const bigha = sqYd / getGazPerBigha();
 
       document.getElementById("resGaz").textContent = `${sqYd.toFixed(2)} गज`;
+      document.getElementById("resBigha").textContent = `${bigha.toFixed(4)} बीघा`;
       document.getElementById("resHectare").textContent = `${hectare.toFixed(6)} हेक्टेयर`;
       document.getElementById("resSqFt").textContent = `${sqFt.toFixed(2)} वर्ग फ़ीट`;
       document.getElementById("resSqM").textContent = `${sqMeters.toFixed(2)} वर्ग मीटर`;
 
       renderSvg(points, edges, diagonals);
-      diagramLegend.innerHTML = legendItems.map(item => `<div class="legend-item">${item}</div>`).join("");
-
-      lastResult = {
-        shape: currentShape,
-        sqYd,
-        sqFt,
-        sqMeters,
-        hectare,
-        summary: legendItems.join(" | ")
-      };
+      diagramLegend.innerHTML = legend.map(item => `<div class="legend-chip">${item}</div>`).join("");
     }
 
-    function loadSavedPlots() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
+    function updateConverter() {
+      const gazPerBigha = getGazPerBigha();
+      const haPerBigha = gazPerBigha * SQYD_TO_HECTARE;
+      const val = parseFloat(convInput.value);
+      const action = convAction.value;
 
-    function renderSavedPlots() {
-      const list = loadSavedPlots();
-      const container = document.getElementById("savedList");
-      if (!list.length) {
-        container.innerHTML = `<div class="note">अभी कोई प्लॉट सेव नहीं है।</div>`;
+      const meta = {
+        bigha_to_hectare: {
+          inLbl: "बीघा में मान डालें",
+          outLbl: "हेक्टेयर में मान",
+          unit: "हेक्टेयर",
+          dec: 6,
+          fn: v => v * haPerBigha,
+          note: `नियम: 1 बीघा = ${gazPerBigha.toFixed(2)} वर्ग गज = ${haPerBigha.toFixed(6)} हेक्टेयर`
+        },
+        hectare_to_bigha: {
+          inLbl: "हेक्टेयर में मान डालें",
+          outLbl: "बीघा में मान",
+          unit: "बीघा",
+          dec: 4,
+          fn: v => v / haPerBigha,
+          note: `नियम: 1 हेक्टेयर = ${(1 / haPerBigha).toFixed(4)} बीघा`
+        },
+        hectare_to_gaz: {
+          inLbl: "हेक्टेयर में मान डालें",
+          outLbl: "वर्ग गज में मान",
+          unit: "गज",
+          dec: 2,
+          fn: v => v / SQYD_TO_HECTARE,
+          note: `नियम: 1 हेक्टेयर ≈ 11,959.90 वर्ग गज`
+        },
+        gaz_to_bigha: {
+          inLbl: "वर्ग गज में मान डालें",
+          outLbl: "बीघा में मान",
+          unit: "बीघा",
+          dec: 4,
+          fn: v => v / gazPerBigha,
+          note: `नियम: 1 बीघा = ${gazPerBigha.toFixed(2)} वर्ग गज`
+        },
+        gaz_to_hectare: {
+          inLbl: "वर्ग गज में मान डालें",
+          outLbl: "हेक्टेयर में मान",
+          unit: "हेक्टेयर",
+          dec: 6,
+          fn: v => v * SQYD_TO_HECTARE,
+          note: `नियम: 1 वर्ग गज ≈ ${SQYD_TO_HECTARE.toFixed(8)} हेक्टेयर`
+        },
+        bigha_to_gaz: {
+          inLbl: "बीघा में मान डालें",
+          outLbl: "वर्ग गज में मान",
+          unit: "गज",
+          dec: 2,
+          fn: v => v * gazPerBigha,
+          note: `नियम: 1 बीघा = ${gazPerBigha.toFixed(2)} वर्ग गज`
+        }
+      }[action];
+
+      convInputLabel.textContent = meta.inLbl;
+      convOutputLabel.textContent = meta.outLbl;
+      convRuleNote.textContent = meta.note;
+
+      if (Number.isNaN(val) || val < 0) {
+        convOutput.textContent = `0 ${meta.unit}`;
         return;
       }
-
-      container.innerHTML = list.map((item, idx) => `
-        <div class="saved-item">
-          <div>
-            <strong>${item.name}</strong> — <span style="color:#86efac; font-weight:700;">${Number(item.sqYd).toFixed(2)} गज</span>
-            <span style="color:#38bdf8; font-size:0.9rem;"> (${Number(item.hectare ?? (item.sqYd * SQYD_TO_HECTARE)).toFixed(6)} हेक्टेयर)</span>
-            <div class="saved-meta">${item.summary}</div>
-          </div>
-          <button class="btn btn-danger" data-del="${idx}">हटाएँ</button>
-        </div>
-      `).join("");
-
-      container.querySelectorAll("button[data-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.getAttribute("data-del"));
-          const updated = loadSavedPlots().filter((_, i) => i !== idx);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-          renderSavedPlots();
-        });
-      });
+      convOutput.textContent = `${meta.fn(val).toFixed(meta.dec)} ${meta.unit}`;
     }
 
-    document.getElementById("shapeTabs").addEventListener("click", e => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentShape = btn.getAttribute("data-shape");
+    modeSelect.addEventListener("change", () => {
+      const isArea = modeSelect.value === "area";
+      areaSection.classList.toggle("hidden", !isArea);
+      convertSection.classList.toggle("hidden", isArea);
+    });
+
+    bighaStandard.addEventListener("change", () => {
+      customBighaWrap.classList.toggle("hidden", bighaStandard.value !== "custom");
+      calculateAndRender();
+      updateConverter();
+    });
+
+    customBighaGaz.addEventListener("input", () => {
+      calculateAndRender();
+      updateConverter();
+    });
+
+    shapeSelect.addEventListener("change", () => {
+      currentShape = shapeSelect.value;
       renderInputs();
     });
 
@@ -949,44 +904,11 @@
     });
 
     document.getElementById("resetBtn").addEventListener("click", renderInputs);
-
-    document.getElementById("savePlotBtn").addEventListener("click", () => {
-      if (!lastResult) return;
-      const nameInput = document.getElementById("plotName");
-      const name = nameInput.value.trim() || `प्लॉट ${loadSavedPlots().length + 1}`;
-      const list = loadSavedPlots();
-      list.unshift({
-        name,
-        sqYd: lastResult.sqYd,
-        hectare: lastResult.hectare,
-        summary: lastResult.summary
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      nameInput.value = "";
-      renderSavedPlots();
-    });
-
-    document.getElementById("clearSavedBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      renderSavedPlots();
-    });
-
-    // Two-way Gaz <-> Hectare converter
-    const convGaz = document.getElementById("convGaz");
-    const convHectare = document.getElementById("convHectare");
-
-    convGaz.addEventListener("input", () => {
-      const g = parseFloat(convGaz.value);
-      convHectare.value = Number.isNaN(g) ? "" : (g * SQYD_TO_HECTARE).toFixed(6);
-    });
-
-    convHectare.addEventListener("input", () => {
-      const h = parseFloat(convHectare.value);
-      convGaz.value = Number.isNaN(h) ? "" : (h / SQYD_TO_HECTARE).toFixed(2);
-    });
+    convAction.addEventListener("change", updateConverter);
+    convInput.addEventListener("input", updateConverter);
 
     renderInputs();
-    renderSavedPlots();
+    updateConverter();
   </script>
 </body>
 </html>
