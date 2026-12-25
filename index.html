@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ज़मीन क्षेत्रफल कैलकुलेटर (गज़ / वर्ग गज)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Devanagari (Fallback for Nirmala UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Nirmala UI"', '"Noto Sans Devanagari"', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            font-family: 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
+        }
+        /* नंबर इनपुट स्पिनर छिपाएं */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .svg-grid-bg {
+            background-color: #0f172a;
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        /* टोस्ट एनीमेशन */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- हेडर -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-sm">
+                    <i data-lucide="map" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">ज़मीन क्षेत्रफल कैलकुलेटर (गज़ / वर्ग गज)</h1>
+                    <p class="text-xs text-slate-400 font-medium">गज़, वर्ग फ़ीट, वर्ग मीटर, बीघा, बिस्वा, एकड़ व कीमत अनुमान</p>
+                </div>
+            </div>
+            <button id="btn-reset-header" onclick="resetForm()" class="flex items-center space-x-1.5 text-sm font-medium text-slate-200 hover:text-emerald-400 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-lg transition-colors">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">रीसेट करें</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- मुख्य भाग -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+            <!-- बायाँ कॉलम: इनपुट और नियंत्रण -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- आकार चयन कार्ड -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="shapes" class="w-4 h-4 text-emerald-400"></i>
+                            1. प्लॉट का आकार चुनें
+                        </h2>
+                        <!-- डिफ़ॉल्ट इकाई चयनकर्ता -->
+                        <div class="flex items-center gap-2">
+                            <label for="global-unit" class="text-xs font-medium text-slate-400">डिफ़ॉल्ट इकाई:</label>
+                            <select id="global-unit" onchange="applyGlobalUnit(this.value)" class="text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-100 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="ft">फ़ीट (ft)</option>
+                                <option value="m">मीटर (m)</option>
+                                <option value="yd">गज़ / यार्ड (yd)</option>
+                                <option value="in">इंच (in)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- आकार टैब्स (4 विकल्प) -->
+                    <div class="p-4 sm:p-5">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3" role="tablist">
+                            <button onclick="setShape('rect')" id="tab-rect" class="shape-tab flex flex-col items-center justify-center p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-300 transition-all">
+                                <svg class="w-6 h-6 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="5" width="18" height="14" rx="1"/>
+                                </svg>
+                                <span class="text-xs font-semibold text-center leading-tight">आयत / वर्ग</span>
+                            </button>
+
+                            <button onclick="setShape('triangle')" id="tab-triangle" class="shape-tab flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800 transition-all">
+                                <svg class="w-6 h-6 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12,4 21,20 3,20"/>
+                                </svg>
+                                <span class="text-xs font-semibold text-center leading-tight">त्रिभुज (3-भुजा)</span>
+                            </button>
+
+                            <button onclick="setShape('quad')" id="tab-quad" class="shape-tab flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800 transition-all">
+                                <svg class="w-6 h-6 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="4,6 20,4 22,19 2,20"/>
+                                </svg>
+                                <span class="text-xs font-semibold text-center leading-tight">अनियमित 4-भुजा</span>
+                            </button>
+
+                            <button onclick="setShape('pentagon')" id="tab-pentagon" class="shape-tab flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800 transition-all">
+                                <svg class="w-6 h-6 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12,3 21,9.5 17.5,20 6.5,20 3,9.5"/>
+                                </svg>
+                                <span class="text-xs font-semibold text-center leading-tight">पंचभुज (5-भुजा)</span>
+                            </button>
+                        </div>
+
+                        <!-- डायनामिक इनपुट फ़ील्ड्स -->
+                        <div class="mt-6">
+                            <!-- 1. आयत / वर्ग इनपुट -->
+                            <div id="inputs-rect" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">लम्बाई (Length)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-slate-800">
+                                            <input type="number" id="rect-length" step="any" min="0" value="30" oninput="calculate()" placeholder="जैसे: 30" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="rect-length-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">चौड़ाई (Width)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-slate-800">
+                                            <input type="number" id="rect-width" step="any" min="0" value="60" oninput="calculate()" placeholder="जैसे: 60" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="rect-width-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. त्रिभुज इनपुट -->
+                            <div id="inputs-triangle" class="hidden space-y-4">
+                                <!-- सब-मोड टॉगल -->
+                                <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                                    <button onclick="setTriangleMode('bh')" id="tri-mode-bh" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow-sm transition-all">आधार और ऊँचाई</button>
+                                    <button onclick="setTriangleMode('sss')" id="tri-mode-sss" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition-all">3 भुजाएँ (हीरोन का सूत्र)</button>
+                                </div>
+
+                                <!-- आधार और ऊँचाई -->
+                                <div id="tri-bh-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">आधार (Base)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="tri-base" step="any" min="0" value="40" oninput="calculate()" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="tri-base-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">ऊँचाई (Height)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="tri-height" step="any" min="0" value="30" oninput="calculate()" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="tri-height-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3 भुजाएँ (SSS) -->
+                                <div id="tri-sss-fields" class="hidden space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-300 mb-1.5">भुजा A</label>
+                                            <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                                <input type="number" id="tri-a" step="any" min="0" value="30" oninput="calculate()" class="w-full px-3 py-2 bg-transparent text-white font-medium focus:outline-none">
+                                                <select id="tri-a-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-2 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                    <option value="ft">फ़ीट</option>
+                                                    <option value="m">मीटर</option>
+                                                    <option value="yd">गज़</option>
+                                                    <option value="in">इंच</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-300 mb-1.5">भुजा B</label>
+                                            <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                                <input type="number" id="tri-b" step="any" min="0" value="40" oninput="calculate()" class="w-full px-3 py-2 bg-transparent text-white font-medium focus:outline-none">
+                                                <select id="tri-b-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-2 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                    <option value="ft">फ़ीट</option>
+                                                    <option value="m">मीटर</option>
+                                                    <option value="yd">गज़</option>
+                                                    <option value="in">इंच</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-slate-300 mb-1.5">भुजा C</label>
+                                            <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                                <input type="number" id="tri-c" step="any" min="0" value="50" oninput="calculate()" class="w-full px-3 py-2 bg-transparent text-white font-medium focus:outline-none">
+                                                <select id="tri-c-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-2 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                    <option value="ft">फ़ीट</option>
+                                                    <option value="m">मीटर</option>
+                                                    <option value="yd">गज़</option>
+                                                    <option value="in">इंच</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p id="tri-error" class="hidden text-xs font-medium text-rose-300 bg-rose-950/60 border border-rose-800 rounded-lg px-3 py-2 flex items-center gap-1.5">
+                                        <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                                        <span>अमान्य त्रिभुज: किन्हीं भी दो भुजाओं का योग तीसरी भुजा से बड़ा होना चाहिए।</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 3. अनियमित 4-भुजा प्लॉट इनपुट -->
+                            <div id="inputs-quad" class="hidden space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">उत्तर भुजा (North / ऊपर)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="quad-n" step="any" min="0" value="40" oninput="calculate()" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="quad-n-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">दक्षिण भुजा (South / नीचे)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="quad-s" step="any" min="0" value="44" oninput="calculate()" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="quad-s-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">पूर्व भुजा (East / दाएँ)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="quad-e" step="any" min="0" value="50" oninput="calculate()" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="quad-e-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1.5">पश्चिम भुजा (West / बाएँ)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="quad-w" step="any" min="0" value="46" oninput="calculate()" class="w-full px-3.5 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                                            <select id="quad-w-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-3 py-2 text-sm font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-amber-950/50 border border-amber-700/60 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-200">
+                                    <i data-lucide="info" class="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5"></i>
+                                    <p>यह आम भारतीय पटवारी / औसत भुजा विधि का उपयोग करता है: <strong>((उत्तर + दक्षिण) / 2) × ((पूर्व + पश्चिम) / 2)</strong>। अधिक तिरछे प्लॉट के लिए उसे दो त्रिभुजों में बाँटकर मापें।</p>
+                                </div>
+                            </div>
+
+                            <!-- 4. पंचभुज (5-भुजा वाला प्लॉट) इनपुट -->
+                            <div id="inputs-pentagon" class="hidden space-y-4">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1">भुजा A (a)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="pent-a" step="any" min="0" value="30" oninput="calculate()" class="w-full px-2.5 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                            <select id="pent-a-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-1.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1">भुजा B (b)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="pent-b" step="any" min="0" value="35" oninput="calculate()" class="w-full px-2.5 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                            <select id="pent-b-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-1.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1">भुजा C (c)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="pent-c" step="any" min="0" value="40" oninput="calculate()" class="w-full px-2.5 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                            <select id="pent-c-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-1.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1">भुजा D (d)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="pent-d" step="any" min="0" value="32" oninput="calculate()" class="w-full px-2.5 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                            <select id="pent-d-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-1.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-300 mb-1">भुजा E (e)</label>
+                                        <div class="flex rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                            <input type="number" id="pent-e" step="any" min="0" value="28" oninput="calculate()" class="w-full px-2.5 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                            <select id="pent-e-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-1.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                <option value="ft">फ़ीट</option>
+                                                <option value="m">मीटर</option>
+                                                <option value="yd">गज़</option>
+                                                <option value="in">इंच</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- दो विकर्ण (Diagonals) -->
+                                <div class="pt-3 border-t border-slate-800">
+                                    <p class="text-xs font-semibold text-emerald-400 mb-2.5 flex items-center gap-1.5">
+                                        <i data-lucide="split" class="w-3.5 h-3.5"></i>
+                                        सटीक क्षेत्रफल के लिए 2 विकर्ण (Diagonals) दर्ज करें:
+                                    </p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-300 mb-1">विकर्ण 1 (d1: कोना A से C तक)</label>
+                                            <div class="flex rounded-xl border border-emerald-700/60 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                                <input type="number" id="pent-d1" step="any" min="0" value="50" oninput="calculate()" class="w-full px-3 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                                <select id="pent-d1-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-2.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                    <option value="ft">फ़ीट</option>
+                                                    <option value="m">मीटर</option>
+                                                    <option value="yd">गज़</option>
+                                                    <option value="in">इंच</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-300 mb-1">विकर्ण 2 (d2: कोना A से D तक)</label>
+                                            <div class="flex rounded-xl border border-emerald-700/60 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                                <input type="number" id="pent-d2" step="any" min="0" value="48" oninput="calculate()" class="w-full px-3 py-2 bg-transparent text-white font-medium text-sm focus:outline-none">
+                                                <select id="pent-d2-unit" onchange="calculate()" class="dim-unit bg-slate-700/70 border-l border-slate-600 px-2.5 py-2 text-xs font-medium text-slate-100 focus:outline-none">
+                                                    <option value="ft">फ़ीट</option>
+                                                    <option value="m">मीटर</option>
+                                                    <option value="yd">गज़</option>
+                                                    <option value="in">इंच</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p id="pent-error" class="hidden text-xs font-medium text-rose-300 bg-rose-950/60 border border-rose-800 rounded-lg px-3 py-2 flex items-center gap-1.5">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                                    <span id="pent-error-msg">अमान्य पंचभुज: कृपया सही भुजाएँ और विकर्ण दर्ज करें ताकि तीनों त्रिभुज सही बन सकें।</span>
+                                </p>
+
+                                <div class="bg-sky-950/50 border border-sky-800/60 rounded-xl p-3 flex items-start gap-2.5 text-xs text-sky-200">
+                                    <i data-lucide="help-circle" class="w-4 h-4 text-sky-400 flex-shrink-0 mt-0.5"></i>
+                                    <p><strong>मापने का तरीका:</strong> प्लॉट के किसी एक कोने (<strong>A</strong>) पर फीता रखें और सामने के दो गैर-संलग्न कोनों (<strong>C</strong> और <strong>D</strong>) तक की सीधी दूरी मापें। इससे पंचभुज 3 त्रिभुजों (△ABC, △ACD, △ADE) में बँट जाता है और हीरोन के सूत्र से 100% सटीक क्षेत्रफल निकलता है।</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- लाइव प्लॉट चित्र कार्ड -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
+                            लाइव प्लॉट चित्र (डायग्राम)
+                        </h2>
+                        <span class="text-xs text-slate-400 font-medium">अपने आप अपडेट होता है</span>
+                    </div>
+                    <div class="svg-grid-bg p-4 flex items-center justify-center min-h-[250px]">
+                        <svg id="plot-svg" viewBox="0 0 420 270" class="w-full max-w-md h-auto drop-shadow">
+                            <!-- जावास्क्रिप्ट से रेंडर किया जाएगा -->
+                        </svg>
+                    </div>
+                </section>
+
+                <!-- कीमत अनुमान कार्ड -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg p-4 sm:p-5">
+                    <h2 class="text-base font-semibold text-white flex items-center gap-2 mb-3">
+                        <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-400"></i>
+                        2. कुल ज़मीन की कीमत अनुमान (वैकल्पिक)
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                        <div>
+                            <label for="rate-per-gaz" class="block text-sm font-medium text-slate-300 mb-1.5">दर प्रति गज़ (₹ प्रति वर्ग गज)</label>
+                            <div class="relative rounded-xl border border-slate-700 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 bg-slate-800">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">₹</span>
+                                <input type="number" id="rate-per-gaz" step="any" min="0" oninput="calculate()" placeholder="जैसे: 25000" class="w-full pl-8 pr-4 py-2.5 bg-transparent text-white font-medium focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3.5">
+                            <span class="block text-xs font-medium text-slate-400">अनुमानित कुल कीमत</span>
+                            <span id="total-cost-display" class="block text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5">₹ 0</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- दायाँ कॉलम: परिणाम और सहेजे गए प्लॉट -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- मुख्य परिणाम कार्ड -->
+                <section class="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-2xl text-white shadow-xl overflow-hidden border border-emerald-500/30">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-emerald-100 text-xs font-semibold">कुल ज़मीन का क्षेत्रफल</span>
+                            <span class="bg-white/20 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-0.5 rounded-full">1 गज़ = 9 वर्ग फ़ीट</span>
+                        </div>
+                        <div class="flex items-baseline gap-2.5 mt-1">
+                            <span id="result-gaz" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums">200.00</span>
+                            <span class="text-xl font-semibold text-emerald-100">गज़</span>
+                        </div>
+                        <p class="text-emerald-100/90 text-xs mt-1 font-medium">(वर्ग गज / Square Yards)</p>
+
+                        <!-- प्लॉट सेव करने का बार -->
+                        <div class="mt-5 pt-4 border-t border-white/20 flex items-center gap-2">
+                            <input type="text" id="plot-name" placeholder="प्लॉट का नाम (जैसे: प्लॉट A - कोना)" class="flex-grow bg-white/15 border border-white/25 rounded-xl px-3 py-2 text-sm text-white placeholder-emerald-100/70 focus:outline-none focus:ring-2 focus:ring-white/50">
+                            <button onclick="savePlot()" class="flex items-center gap-1.5 bg-white text-emerald-800 hover:bg-emerald-50 font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition-colors flex-shrink-0">
+                                <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                                <span>सेव करें</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- अन्य इकाइयाँ -->
+                    <div class="bg-slate-900 text-slate-100 p-5 border-t border-slate-800">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">सभी इकाई रूपांतरण</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">वर्ग फ़ीट (Sq. Ft)</span>
+                                <span id="res-sqft" class="text-base font-bold text-white tabular-nums">1,800.00</span>
+                                <span class="text-[11px] text-slate-400 ml-1">वर्ग फ़ीट</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">वर्ग मीटर (Sq. M)</span>
+                                <span id="res-sqm" class="text-base font-bold text-white tabular-nums">167.23</span>
+                                <span class="text-[11px] text-slate-400 ml-1">वर्ग मीटर</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">बीघा <span class="text-[10px] text-slate-500">(यूपी पक्का)</span></span>
+                                <span id="res-bigha" class="text-base font-bold text-white tabular-nums">0.0661</span>
+                                <span class="text-[11px] text-slate-400 ml-1">बीघा</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">बिस्वा <span class="text-[10px] text-slate-500">(1/20 बीघा)</span></span>
+                                <span id="res-biswa" class="text-base font-bold text-white tabular-nums">1.3223</span>
+                                <span class="text-[11px] text-slate-400 ml-1">बिस्वा</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">मरला (Marla)</span>
+                                <span id="res-marla" class="text-base font-bold text-white tabular-nums">6.6116</span>
+                                <span class="text-[11px] text-slate-400 ml-1">मरला</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">वर्ग इंच (Sq. In)</span>
+                                <span id="res-sqin" class="text-base font-bold text-white tabular-nums">259,200</span>
+                                <span class="text-[11px] text-slate-400 ml-1">वर्ग इंच</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">एकड़ (Acre)</span>
+                                <span id="res-acre" class="text-base font-bold text-white tabular-nums">0.04132</span>
+                                <span class="text-[11px] text-slate-400 ml-1">एकड़</span>
+                            </div>
+                            <div class="bg-slate-800 rounded-xl p-3 border border-slate-700/80">
+                                <span class="text-xs text-slate-400 font-medium block">हेक्टेयर (Hectare)</span>
+                                <span id="res-hectare" class="text-base font-bold text-white tabular-nums">0.01672</span>
+                                <span class="text-[11px] text-slate-400 ml-1">हेक्टेयर</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                            * मानक यूपी पक्का बीघा: 1 बीघा = 20 बिस्वा = 3,025 गज़ (27,225 वर्ग फ़ीट)। 1 मरला = 30.25 गज़ (272.25 वर्ग फ़ीट)।
+                        </p>
+                    </div>
+                </section>
+
+                <!-- सहेजे गए प्लॉट (इतिहास) -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg overflow-hidden flex flex-col">
+                    <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-emerald-400"></i>
+                            सहेजे गए प्लॉट
+                            <span id="saved-count" class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                        </h2>
+                        <button onclick="clearHistory()" id="btn-clear-history" class="text-xs font-medium text-rose-400 hover:text-rose-300 hidden">सभी हटाएँ</button>
+                    </div>
+                    <div id="saved-list" class="divide-y divide-slate-800 max-h-[360px] overflow-y-auto">
+                        <!-- खाली स्थिति -->
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- फ़ुटर -->
+    <footer class="bg-slate-900 border-t border-slate-800 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-slate-400">
+            ज़मीन क्षेत्रफल कैलकुलेटर (गज़ / वर्ग गज) &bull; तेज़, सटीक प्रॉपर्टी और प्लॉट गणना के लिए बनाया गया।
+        </div>
+    </footer>
+
+    <!-- टोस्ट सूचना -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="bg-slate-800 border border-slate-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-msg">सहेजा गया!</span>
+        </div>
+    </div>
+
+    <script>
+        // --- स्थिति (State) ---
+        let currentShape = 'rect';      // 'rect' | 'triangle' | 'quad' | 'pentagon'
+        let triangleMode = 'bh';        // 'bh' | 'sss'
+        let latestGaz = 0;
+        let latestSqFt = 0;
+        let latestDimSummary = '';
+        const STORAGE_KEY = 'land_area_gaz_history_hi_v2';
+
+        // फ़ीट में रूपांतरण गुणांक
+        const TO_FEET = {
+            ft: 1,
+            yd: 3,                  // 1 गज़ = 3 फ़ीट
+            m: 3.280839895013123,   // 1 मीटर = 3.28084 फ़ीट
+            in: 1 / 12              // 1 इंच = 1/12 फ़ीट
+        };
+
+        const UNIT_LABEL_HI = {
+            ft: 'फ़ीट',
+            m: 'मीटर',
+            yd: 'गज़',
+            in: 'इंच'
+        };
+
+        // ऐप प्रारंभ करें
+        window.onload = function() {
+            lucide.createIcons();
+            calculate();
+            renderHistory();
+        };
+
+        // टोस्ट संदेश दिखाएँ
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-enter');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-enter');
+            }, 2400);
+        }
+
+        // सभी इनपुट इकाइयों को एक साथ बदलें
+        function applyGlobalUnit(unit) {
+            const selects = document.querySelectorAll('.dim-unit');
+            selects.forEach(sel => sel.value = unit);
+            calculate();
+        }
+
+        // प्लॉट का आकार बदलें
+        function setShape(shape) {
+            currentShape = shape;
+            ['rect', 'triangle', 'quad', 'pentagon'].forEach(s => {
+                const tab = document.getElementById(`tab-${s}`);
+                const panel = document.getElementById(`inputs-${s}`);
+                if (s === shape) {
+                    tab.className = 'shape-tab flex flex-col items-center justify-center p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-300 transition-all';
+                    panel.classList.remove('hidden');
+                } else {
+                    tab.className = 'shape-tab flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800 transition-all';
+                    panel.classList.add('hidden');
+                }
+            });
+            calculate();
+        }
+
+        // त्रिभुज सब-मोड बदलें
+        function setTriangleMode(mode) {
+            triangleMode = mode;
+            const btnBh = document.getElementById('tri-mode-bh');
+            const btnSss = document.getElementById('tri-mode-sss');
+            const fieldsBh = document.getElementById('tri-bh-fields');
+            const fieldsSss = document.getElementById('tri-sss-fields');
+
+            if (mode === 'bh') {
+                btnBh.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow-sm transition-all';
+                btnSss.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition-all';
+                fieldsBh.classList.remove('hidden');
+                fieldsSss.classList.add('hidden');
+            } else {
+                btnSss.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white shadow-sm transition-all';
+                btnBh.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition-all';
+                fieldsSss.classList.remove('hidden');
+                fieldsBh.classList.add('hidden');
+            }
+            calculate();
+        }
+
+        // इनपुट मान पढ़ें और फ़ीट में बदलें
+        function getDimInFeet(id) {
+            const val = parseFloat(document.getElementById(id).value) || 0;
+            const unit = document.getElementById(`${id}-unit`).value;
+            return {
+                raw: val,
+                unit: UNIT_LABEL_HI[unit] || unit,
+                ft: Math.max(0, val) * TO_FEET[unit]
+            };
+        }
+
+        // संख्या फ़ॉर्मैट करें
+        function fmt(num, decimals = 2) {
+            if (!isFinite(num) || isNaN(num)) return '0';
+            return num.toLocaleString('en-IN', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // हीरोन के सूत्र से त्रिभुज का क्षेत्रफल निकालें (सत्यापन सहित)
+        function heronArea(x, y, z) {
+            if (x <= 0 || y <= 0 || z <= 0) return { valid: false, area: 0 };
+            if (x + y <= z || x + z <= y || y + z <= x) return { valid: false, area: 0 };
+            const s = (x + y + z) / 2;
+            const val = s * (s - x) * (s - y) * (s - z);
+            if (val < 0) return { valid: false, area: 0 };
+            return { valid: true, area: Math.sqrt(val) };
+        }
+
+        // मुख्य गणना फ़ंक्शन
+        function calculate() {
+            let areaSqFt = 0;
+            document.getElementById('tri-error').classList.add('hidden');
+            document.getElementById('pent-error').classList.add('hidden');
+
+            if (currentShape === 'rect') {
+                const l = getDimInFeet('rect-length');
+                const w = getDimInFeet('rect-width');
+                areaSqFt = l.ft * w.ft;
+                latestDimSummary = `${l.raw} ${l.unit} × ${w.raw} ${w.unit}`;
+                drawRectangleSVG(l, w);
+
+            } else if (currentShape === 'triangle') {
+                if (triangleMode === 'bh') {
+                    const b = getDimInFeet('tri-base');
+                    const h = getDimInFeet('tri-height');
+                    areaSqFt = 0.5 * b.ft * h.ft;
+                    latestDimSummary = `आधार: ${b.raw} ${b.unit}, ऊँचाई: ${h.raw} ${h.unit}`;
+                    drawTriangleBHSVG(b, h);
+                } else {
+                    const a = getDimInFeet('tri-a');
+                    const b = getDimInFeet('tri-b');
+                    const c = getDimInFeet('tri-c');
+                    latestDimSummary = `भुजाएँ: ${a.raw} ${a.unit}, ${b.raw} ${b.unit}, ${c.raw} ${c.unit}`;
+
+                    if (a.ft > 0 && b.ft > 0 && c.ft > 0) {
+                        const res = heronArea(a.ft, b.ft, c.ft);
+                        if (res.valid) {
+                            areaSqFt = res.area;
+                        } else {
+                            document.getElementById('tri-error').classList.remove('hidden');
+                        }
+                    }
+                    drawTriangleSSSSVG(a, b, c);
+                }
+
+            } else if (currentShape === 'quad') {
+                const n = getDimInFeet('quad-n');
+                const s = getDimInFeet('quad-s');
+                const e = getDimInFeet('quad-e');
+                const w = getDimInFeet('quad-w');
+                const avgNS = (n.ft + s.ft) / 2;
+                const avgEW = (e.ft + w.ft) / 2;
+                areaSqFt = avgNS * avgEW;
+                latestDimSummary = `उ:${n.raw}${n.unit}, द:${s.raw}${s.unit}, पू:${e.raw}${e.unit}, प:${w.raw}${w.unit}`;
+                drawQuadSVG(n, s, e, w);
+
+            } else if (currentShape === 'pentagon') {
+                const a = getDimInFeet('pent-a');
+                const b = getDimInFeet('pent-b');
+                const c = getDimInFeet('pent-c');
+                const d = getDimInFeet('pent-d');
+                const e = getDimInFeet('pent-e');
+                const d1 = getDimInFeet('pent-d1');
+                const d2 = getDimInFeet('pent-d2');
+
+                latestDimSummary = `A:${a.raw}, B:${b.raw}, C:${c.raw}, D:${d.raw}, E:${e.raw} | d1:${d1.raw}, d2:${d2.raw}`;
+
+                // 3 त्रिभुज: (a, b, d1), (d1, c, d2), (d2, d, e)
+                const allEntered = a.ft > 0 && b.ft > 0 && c.ft > 0 && d.ft > 0 && e.ft > 0 && d1.ft > 0 && d2.ft > 0;
+                if (allEntered) {
+                    const t1 = heronArea(a.ft, b.ft, d1.ft);
+                    const t2 = heronArea(d1.ft, c.ft, d2.ft);
+                    const t3 = heronArea(d2.ft, d.ft, e.ft);
+
+                    if (t1.valid && t2.valid && t3.valid) {
+                        areaSqFt = t1.area + t2.area + t3.area;
+                    } else {
+                        const errBox = document.getElementById('pent-error');
+                        const errMsg = document.getElementById('pent-error-msg');
+                        if (!t1.valid) {
+                            errMsg.textContent = 'अमान्य त्रिभुज 1 (A, B, d1): किन्हीं भी दो भुजाओं का योग तीसरी से बड़ा होना चाहिए।';
+                        } else if (!t2.valid) {
+                            errMsg.textContent = 'अमान्य त्रिभुज 2 (d1, C, d2): किन्हीं भी दो भुजाओं का योग तीसरी से बड़ा होना चाहिए।';
+                        } else {
+                            errMsg.textContent = 'अमान्य त्रिभुज 3 (d2, D, E): किन्हीं भी दो भुजाओं का योग तीसरी से बड़ा होना चाहिए।';
+                        }
+                        errBox.classList.remove('hidden');
+                        areaSqFt = 0;
+                    }
+                }
+                drawPentagonSVG(a, b, c, d, e, d1, d2);
+            }
+
+            // अन्य इकाइयों में रूपांतरण
+            const areaGaz = areaSqFt / 9;               // 1 गज़ = 9 वर्ग फ़ीट
+            const areaSqM = areaSqFt * 0.09290304;      // 1 वर्ग फ़ीट = 0.09290304 वर्ग मीटर
+            const areaSqIn = areaSqFt * 144;            // 1 वर्ग फ़ीट = 144 वर्ग इंच
+            const areaBigha = areaGaz / 3025;           // 1 यूपी पक्का बीघा = 3,025 गज़
+            const areaBiswa = areaBigha * 20;           // 1 बीघा = 20 बिस्वा
+            const areaMarla = areaGaz / 30.25;          // 1 मरला = 30.25 गज़
+            const areaAcre = areaSqFt / 43560;          // 1 एकड़ = 43,560 वर्ग फ़ीट
+            const areaHectare = areaSqM / 10000;        // 1 हेक्टेयर = 10,000 वर्ग मीटर
+
+            latestGaz = areaGaz;
+            latestSqFt = areaSqFt;
+
+            // परिणाम अपडेट करें
+            document.getElementById('result-gaz').textContent = fmt(areaGaz, 2);
+            document.getElementById('res-sqft').textContent = fmt(areaSqFt, 2);
+            document.getElementById('res-sqm').textContent = fmt(areaSqM, 2);
+            document.getElementById('res-bigha').textContent = fmt(areaBigha, 4);
+            document.getElementById('res-biswa').textContent = fmt(areaBiswa, 4);
+            document.getElementById('res-marla').textContent = fmt(areaMarla, 4);
+            document.getElementById('res-sqin').textContent = fmt(areaSqIn, 0);
+            document.getElementById('res-acre').textContent = fmt(areaAcre, 5);
+            document.getElementById('res-hectare').textContent = fmt(areaHectare, 5);
+
+            // कीमत अनुमान
+            const rate = parseFloat(document.getElementById('rate-per-gaz').value) || 0;
+            const totalCost = areaGaz * rate;
+            document.getElementById('total-cost-display').textContent = '₹ ' + Math.round(totalCost).toLocaleString('en-IN');
+        }
+
+        // --- डायनामिक SVG प्लॉट चित्र ---
+        function drawRectangleSVG(l, w) {
+            const svg = document.getElementById('plot-svg');
+            const labelL = `${l.raw || 0} ${l.unit}`;
+            const labelW = `${w.raw || 0} ${w.unit}`;
+
+            svg.innerHTML = `
+                <rect x="85" y="60" width="250" height="150" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="3"/>
+                <path d="M85,75 L100,75 L100,60" fill="none" stroke="#34d399" stroke-width="1.5" opacity="0.7"/>
+                <path d="M320,210 L320,195 L335,195" fill="none" stroke="#34d399" stroke-width="1.5" opacity="0.7"/>
+                <text x="210" y="45" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">लम्बाई: ${labelL}</text>
+                <text x="210" y="236" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">${labelL}</text>
+                <text x="72" y="140" text-anchor="end" fill="#6ee7b7" font-size="13" font-weight="700">${labelW}</text>
+                <text x="348" y="140" text-anchor="start" fill="#94a3b8" font-size="12" font-weight="600">${labelW}</text>
+                <text x="210" y="140" text-anchor="middle" fill="#ecfdf5" font-size="15" font-weight="700">आयत / वर्ग प्लॉट</text>
+            `;
+        }
+
+        function drawTriangleBHSVG(b, h) {
+            const svg = document.getElementById('plot-svg');
+            const labelB = `${b.raw || 0} ${b.unit}`;
+            const labelH = `${h.raw || 0} ${h.unit}`;
+
+            svg.innerHTML = `
+                <polygon points="210,45 340,215 80,215" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="210" y1="45" x2="210" y2="215" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6,4"/>
+                <path d="M210,201 L224,201 L224,215" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="210" y="242" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">आधार: ${labelB}</text>
+                <text x="220" y="140" text-anchor="start" fill="#fde68a" font-size="12" font-weight="700">ऊँचाई: ${labelH}</text>
+            `;
+        }
+
+        function drawTriangleSSSSVG(a, b, c) {
+            const svg = document.getElementById('plot-svg');
+            svg.innerHTML = `
+                <polygon points="180,45 340,215 75,215" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>
+                <text x="112" y="122" text-anchor="end" fill="#6ee7b7" font-size="13" font-weight="700">A: ${a.raw || 0} ${a.unit}</text>
+                <text x="275" y="122" text-anchor="start" fill="#6ee7b7" font-size="13" font-weight="700">B: ${b.raw || 0} ${b.unit}</text>
+                <text x="208" y="242" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">C: ${c.raw || 0} ${c.unit}</text>
+            `;
+        }
+
+        function drawQuadSVG(n, s, e, w) {
+            const svg = document.getElementById('plot-svg');
+            svg.innerHTML = `
+                <text x="210" y="22" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">▲ उत्तर (North)</text>
+                <polygon points="105,58 315,50 345,210 75,218" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>
+                <text x="210" y="44" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">उ: ${n.raw || 0} ${n.unit}</text>
+                <text x="210" y="242" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">द: ${s.raw || 0} ${s.unit}</text>
+                <text x="342" y="132" text-anchor="start" fill="#6ee7b7" font-size="13" font-weight="700">पू: ${e.raw || 0} ${e.unit}</text>
+                <text x="70" y="138" text-anchor="end" fill="#6ee7b7" font-size="13" font-weight="700">प: ${w.raw || 0} ${w.unit}</text>
+                <text x="210" y="138" text-anchor="middle" fill="#ecfdf5" font-size="14" font-weight="700">4-भुजा प्लॉट</text>
+            `;
+        }
+
+        function drawPentagonSVG(a, b, c, d, e, d1, d2) {
+            const svg = document.getElementById('plot-svg');
+            // 5 कोने: A(शीर्ष), B(दाएँ ऊपर), C(दाएँ नीचे), D(बाएँ नीचे), E(बाएँ ऊपर)
+            svg.innerHTML = `
+                <!-- पंचभुज आकार -->
+                <polygon points="210,36 332,115 288,225 132,225 88,115" fill="#10b981" fill-opacity="0.20" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>
+                <!-- विकर्ण d1 (A से C) और d2 (A से D) -->
+                <line x1="210" y1="36" x2="288" y2="225" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6,4"/>
+                <line x1="210" y1="36" x2="132" y2="225" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6,4"/>
+                <!-- कोने के बिंदु -->
+                <circle cx="210" cy="36" r="5" fill="#34d399"/>
+                <circle cx="332" cy="115" r="4" fill="#34d399"/>
+                <circle cx="288" cy="225" r="4" fill="#34d399"/>
+                <circle cx="132" cy="225" r="4" fill="#34d399"/>
+                <circle cx="88" cy="115" r="4" fill="#34d399"/>
+                <!-- कोने के अक्षर -->
+                <text x="210" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">कोना A</text>
+                <text x="345" y="118" text-anchor="start" fill="#cbd5e1" font-size="11" font-weight="700">B</text>
+                <text x="300" y="238" text-anchor="start" fill="#cbd5e1" font-size="11" font-weight="700">C</text>
+                <text x="120" y="238" text-anchor="end" fill="#cbd5e1" font-size="11" font-weight="700">D</text>
+                <text x="75" y="118" text-anchor="end" fill="#cbd5e1" font-size="11" font-weight="700">E</text>
+                <!-- भुजाओं के लेबल -->
+                <text x="285" y="68" text-anchor="start" fill="#6ee7b7" font-size="12" font-weight="700">A: ${a.raw || 0}</text>
+                <text x="325" y="178" text-anchor="start" fill="#6ee7b7" font-size="12" font-weight="700">B: ${b.raw || 0}</text>
+                <text x="210" y="248" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">C: ${c.raw || 0}</text>
+                <text x="95" y="178" text-anchor="end" fill="#6ee7b7" font-size="12" font-weight="700">D: ${d.raw || 0}</text>
+                <text x="135" y="68" text-anchor="end" fill="#6ee7b7" font-size="12" font-weight="700">E: ${e.raw || 0}</text>
+                <!-- विकर्ण लेबल -->
+                <text x="256" y="152" text-anchor="start" fill="#fde68a" font-size="11" font-weight="700">d1:${d1.raw || 0}</text>
+                <text x="164" y="152" text-anchor="end" fill="#fde68a" font-size="11" font-weight="700">d2:${d2.raw || 0}</text>
+            `;
+        }
+
+        // --- सहेजे गए प्लॉट (localStorage) ---
+        function getSavedPlots() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function savePlot() {
+            if (latestGaz <= 0) {
+                showToast('कृपया 0 से बड़ी सही माप दर्ज करें।');
+                return;
+            }
+            const nameInput = document.getElementById('plot-name');
+            const name = nameInput.value.trim() || `प्लॉट #${getSavedPlots().length + 1}`;
+            const rate = parseFloat(document.getElementById('rate-per-gaz').value) || 0;
+
+            const shapeNames = {
+                rect: 'आयत / वर्ग',
+                triangle: triangleMode === 'bh' ? 'त्रिभुज (आधार×ऊँचाई)' : 'त्रिभुज (3 भुजाएँ)',
+                quad: 'अनियमित 4-भुजा',
+                pentagon: 'पंचभुज (5-भुजा)'
+            };
+
+            const entry = {
+                id: Date.now(),
+                name,
+                shape: shapeNames[currentShape],
+                dims: latestDimSummary,
+                gaz: latestGaz,
+                sqft: latestSqFt,
+                cost: rate > 0 ? Math.round(latestGaz * rate) : null,
+                date: new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+            };
+
+            const plots = getSavedPlots();
+            plots.unshift(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(plots));
+            nameInput.value = '';
+            renderHistory();
+            showToast(`"${name}" सेव हो गया!`);
+        }
+
+        function deletePlot(id) {
+            const plots = getSavedPlots().filter(p => p.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(plots));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(STORAGE_KEY);
+            renderHistory();
+            showToast('सभी सहेजे गए प्लॉट हटा दिए गए।');
+        }
+
+        function renderHistory() {
+            const plots = getSavedPlots();
+            const list = document.getElementById('saved-list');
+            const count = document.getElementById('saved-count');
+            const btnClear = document.getElementById('btn-clear-history');
+
+            count.textContent = plots.length;
+
+            if (plots.length === 0) {
+                btnClear.classList.add('hidden');
+                list.innerHTML = `
+                    <div class="p-8 text-center text-slate-400">
+                        <i data-lucide="folder-open" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-sm font-medium">अभी कोई प्लॉट सहेजा नहीं गया है</p>
+                        <p class="text-xs mt-1">ऊपर माप दर्ज करें और <strong>सेव करें</strong> बटन पर क्लिक करें।</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            btnClear.classList.remove('hidden');
+            list.innerHTML = plots.map(p => `
+                <div class="p-4 hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(p.name)}</h4>
+                            <span class="text-[10px] font-medium bg-slate-800 border border-slate-700 text-slate-300 px-1.5 py-0.5 rounded">${p.shape}</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(p.dims)} &bull; ${p.date}</p>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs">
+                            <span class="font-bold text-emerald-400">${fmt(p.gaz, 2)} गज़</span>
+                            <span class="text-slate-300">${fmt(p.sqft, 2)} वर्ग फ़ीट</span>
+                            ${p.cost ? `<span class="text-amber-300 font-semibold">₹ ${p.cost.toLocaleString('en-IN')}</span>` : ''}
+                        </div>
+                    </div>
+                    <button onclick="deletePlot(${p.id})" title="प्लॉट हटाएँ" class="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-950/50 transition-colors flex-shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // सभी इनपुट रीसेट करें
+        function resetForm() {
+            const ids = [
+                'rect-length', 'rect-width',
+                'tri-base', 'tri-height', 'tri-a', 'tri-b', 'tri-c',
+                'quad-n', 'quad-s', 'quad-e', 'quad-w',
+                'pent-a', 'pent-b', 'pent-c', 'pent-d', 'pent-e', 'pent-d1', 'pent-d2',
+                'rate-per-gaz', 'plot-name'
+            ];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            calculate();
+            showToast('कैलकुलेटर रीसेट हो गया।');
+        }
+    </script>
+</body>
+</html>
